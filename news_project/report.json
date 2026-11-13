@@ -1,0 +1,30 @@
+{
+  "num_examples": 932,
+  "accuracy": 1.0,
+  "confusion_matrix_fox_nbc": [
+    [
+      484,
+      0
+    ],
+    [
+      0,
+      448
+    ]
+  ],
+  "Fox": {
+    "n": 484,
+    "accuracy": 1.0
+  },
+  "NBC_select": {
+    "n": 416,
+    "accuracy": 1.0
+  },
+  "NBC_nonselect": {
+    "n": 32,
+    "accuracy": 1.0
+  },
+  "training_rows": 3728,
+  "holdout_checkpoint": "model_holdout.pt",
+  "final_training_rows": 4660,
+  "submission_checkpoint": "model.pt"
+}
