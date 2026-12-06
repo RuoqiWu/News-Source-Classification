@@ -1,244 +1,248 @@
-# News Source Classification (Fox News vs. NBC News from a link)
+# News Source Classification: Fox News vs. NBC News from an Article Link
 
-CIS 4190/5190 Applied Machine Learning, Fall 2026, Final Project, Track B
+CIS 4190/5190 Applied Machine Learning, Fall 2026, Final Project, Track B (News Source Classification)
 
-- **Code:** https://github.com/RuoqiWu/News-Source-Classification.git
-- **Dataset (Hugging Face):** `TODO: add link after uploading news_v8/news_project_v8/train_links.csv`
-- **Final leaderboard model:** `news_v8/news_submission_v8/` (`model.py`, `preprocess.py`, `model.pt`)
-- **Leaderboard result (url_val16k, 8,000 links):** **0.812** accuracy vs. baseline 0.755
-- **Group ID:** 486511, alias `ctrl+z`
-
----
-
-## 0. Team and individual contributions
-
-> TODO (required by Section 1.5): replace with each member's real contribution.
-
-| Member | Contributions |
+| | |
 |---|---|
-| `Name 1` | e.g. data collection (sitemaps, RSS, public datasets), cleaning and de-duplication |
-| `Name 2` | e.g. model design (hashed n-gram features, two-view logistic regression), training code |
-| `Name 3` | e.g. evaluation protocol, leaderboard experiments, error analysis, report and video |
+| **Team** | `TODO: names` (Group ID 486511, leaderboard alias `ctrl+z`) |
+| **Code** | https://github.com/RuoqiWu/News-Source-Classification.git |
+| **Dataset** | `TODO: Hugging Face dataset link` |
+| **Final model** | `model.py`, `preprocess.py`, `model.pt` in the repository root (= `trial4/trial4/results_next/`) |
+| **Leaderboard** | previous checkpoint of the same pipeline **0.81875**; final submission `TODO`; course baseline 0.755 |
 
 ---
 
 ## 1. Problem
 
-Given only the text of a news link, predict whether the article was published by **Fox News (0)** or **NBC News (1)**. On the hidden test set the website name is removed. A course staff clarification on Ed specified the exact test format: only the final headline part of the link is kept (`/some-headline`). The section path (e.g. `/politics/`) is removed, and so is every word that contains a digit. That also removes NBC's numeric article ids such as `-rcna123456`.
+The task is to decide whether a news article was published by **Fox News** or **NBC News**, given only its link. On the hidden test set, the website name, the section path and every word containing a digit are removed. The model therefore sees only the headline slug, e.g. `/trump-urges-americans-hang-tough-tariffs-plan-markets-tumble`. NBC's numeric article ids (`-rcna123456`) are gone, and so is the shopping section `/select/`. Both would otherwise make the task trivial. The model must run on CPU within 7 minutes using `numpy`, `pandas`, `torch` and `scikit-learn`, and is scored by accuracy.
 
-So, at test time, the model sees **only the words of the headline slug**. This fact turned out to be the single most important design constraint (Section 5).
-
-The final model must run on CPU within 7 minutes and use only `numpy`, `pandas`, `torch`, `scikit-learn`.
+Our final model is a **Naive-Bayes-weighted logistic regression (NB-LR) over hashed binary word and character n-grams**. It is trained on 5,312 cleaned links (the course data plus 642 links we scraped) and runs in 0.06 ms per link. Along the way we built a second, much larger pipeline (430k links from 23 public sources). Comparing the two is the core of our exploratory analysis (Section 5): **the small, in-distribution model beats the large one on the leaderboard, even though the large one is far better on broad external data.**
 
 ---
 
-## 2. Data collection and curation
+## 2. Data collection
 
 ### 2.1 Sources
 
-We started from the course file `url_train.csv` (4,800 links) and grew the training set in stages. Each stage was submitted to the leaderboard, so its effect could be measured (Section 4).
-
-| Stage | Source | Links added | Period |
-|---|---|---:|---|
-| course | `url_train.csv` | 4,800 | 2024-2025 |
-| v4-v6 | Fox News and NBC News publisher **sitemaps** + RSS feeds (collected by us) | ~39,000 | 2026 |
-| v6-v7 | Link files in a public course repository from a previous term ([Anthoneeee/ember-text-notes](https://github.com/Anthoneeee/ember-text-notes)), mostly Fox | ~58,000 | 2024-2025 |
-| v7 | NBC links from the public hourly news crawl [notnews/top_news](https://github.com/notnews/top_news) (`nbc_urls.json`) | ~66,000 | 2022-2026 |
-| v8 | Public Hugging Face datasets published by 21 previous CIS 5190 teams (list in Section 9) | ~262,000 | ~2015-2026 |
-
-Labels come from the website name of each full link (`foxnews.com` -> 0, `nbcnews.com` -> 1). No manual labelling was needed.
-
-### 2.2 Cleaning
-
-All cleaning is done in the training scripts, never inside `prepare_data` (which must return one input per test row).
-
-1. Keep only links whose host is `foxnews.com` or `nbcnews.com`; strip the scheme and host, lower-case, drop the query string, a trailing `/` and `.print`.
-2. Drop non-article pages: `/video/`, `/category/`, `/tag/`, `/person/`, HTML-escaped fragments (`&quot`), and paths with fewer than one `/`.
-3. **De-duplicate by path** across all sources. The same article often appears in several public datasets.
-4. To match the test input, the model itself strips the section path and NBC article ids (Section 3.1).
-
-### 2.3 Final dataset
-
-| | Fox News | NBC News | Total |
-|---|---:|---:|---:|
-| Final training set (v8) | 266,997 | 163,351 | **430,348** |
-
-Classes are imbalanced (62% Fox), so training uses class-balanced sample weights. Contribution of the larger public sources after de-duplication: Cateen 146,843; Stevenbeing 99,012; mfeinst 53,710; cxl0810 13,087; katieseas 12,901; lingranzz 10,039; ASethi04 9,137; Maxwell938 8,923; olivia-hu 6,000; and smaller ones (Section 9).
-
-### 2.4 Splits for internal evaluation
-
-A random split was not enough, because different sources share the same period and topics. We used four held-out sets:
-
-| Held-out set | Size | What it measures |
+| Source | Links | Use |
 |---|---:|---|
-| Temporal: 2026 sitemaps after Sep 15 (trained on Jan-Jul) | 10,356 | generalisation to newer news |
-| Older era: the previous term's starter file `url_only_data.csv` | 3,627 | generalisation to older news |
-| Public pool: random links from the 21 public datasets, 3,000 per class | 6,000 | broad, ~10-year coverage |
-| **Source hold-out:** two whole collections (mfeinst, katieseas) excluded from training | 8,000 | an unseen collector, closest to a "new test set" |
+| Course file `url_train.csv` | 4,800 | final model |
+| Links we scraped from Fox News and NBC News (`TODO: describe sections/pages, date range and scraper`) | 642 after cleaning | final model |
+| Fox/NBC sitemaps + RSS (our collection, 2026) and 23 public link collections from previous CIS 5190 teams and open crawls (Section 9) | 430,348 after cleaning | large-data experiments (Section 5) |
 
-Every held-out set was evaluated in three input formats: **full path**, **path without NBC id**, and **slug only** (the actual leaderboard format).
+Labels come from the website name of each full link (`foxnews.com` -> FoxNews, `nbcnews.com` -> NBC), so no manual labelling is needed.
+
+### 2.2 Cleaning (`preprocess.py`, `data_utils.py`)
+
+1. **Same transformation as the test set.** `parse_url` keeps only the last path segment, URL-decodes it, strips `.html/.shtml/.php`, splits on `-`/`_`, **drops every word containing a digit**, and lower-cases. Training inputs therefore look exactly like test inputs; the hostname is used only to create the label, never as input.
+2. **De-duplication.** Two links with the same letters-only key are the same headline; we keep one.
+3. **Label conflicts.** If the same key appears with both labels, all its rows are removed (they cannot be learned from the slug).
+4. **Empty slugs** (e.g. links that were only an id) are dropped.
+
+`prepare_data` itself never drops or reorders rows: it returns exactly one input per CSV row, as the contract requires. Cleaning happens only when building the training set.
+
+### 2.3 Final dataset and splits
+
+| Split | Rows | Purpose |
+|---|---:|---|
+| Training | 4,378 | fitting and 3-fold cross-validation for hyper-parameters |
+| Validation | 934 | comparing the current configuration with the CV-selected one |
+| **Final refit (train + validation)** | **5,312** (4,670 original + 642 scraped) | `model.pt` submitted to the leaderboard |
+
+The code asserts that training and validation share no slug (`assert not (set(texts) & set(vt))`).
 
 ---
 
 ## 3. Model design
 
-### 3.1 Final model (v8)
+### 3.1 Final model
 
 ```
-link -> prepare_data: strip website name (one output per CSV row)
-     -> split_link: section tokens | slug words (id removed, digits -> 0) | has NBC id?
-     -> hashed features: word 1-2-grams (2^20) + char_wb 2-5-grams (2^20) + section tokens (2^12)
-     -> two logistic regressions on the same features:
-          a) TF-IDF weighting, C = 8
-          b) Naive-Bayes log-count-ratio weighting (NB-LR), C = 4
-     -> score = z(a) + z(b)  (+20 if an NBC article id is present)
-     -> NBC if score > 0 else Fox
+link --parse_url--> "trump urges americans hang tough tariffs plan markets tumble"
+     --features---> binary hashed word 1-3-grams (2^19)  +  binary hashed char_wb 2-5-grams (2^19)
+     --NB-LR------> score = x · w + b,  with  w = r ⊙ β   (r: NB log-count ratio, β: LR coefficients)
+     --output-----> "NBC" if score > 0 else "FoxNews"
 ```
 
-Design choices:
+**Training (`train_next.py`).** With binary features `x` and Laplace smoothing α:
 
-- **Hashing instead of a vocabulary.** All parameters are fixed-size tensors (`scale_a/b`, `coef_a/b`, `meta`), so `model.pt` is a plain state dict that loads with any `load_state_dict` routine. No vocabulary file or pickle is needed.
-- **Character n-grams inside words** let unseen words share evidence with known ones (`trump`/`trumps`, `-ing` forms), which matters for news whose names and topics keep changing.
-- **Two views of the same features.** TF-IDF-LR is a strong general text baseline. NB-LR (Wang and Manning, 2012) up-weights features that are strongly class-specific. Their standardised average was consistently a little better than either alone.
-- **Section dropout.** During training, 50% of links keep their section path and 50% are reduced to the slug. This makes one model work with or without sections, and it halves memory compared with duplicating every link.
-- **Article-id rule.** In all our data, NBC ids (`-rcna...`, `-ncna...`, `-n123456`) never appeared in a Fox link (0 false positives on more than 27,000 Fox links). The test set removes these ids, so the rule is only a safeguard.
-- **Speed.** 0.5 ms per link on the leaderboard CPU (4.1 s for 8,000 links).
+- p = α + Σ x over NBC links, q = α + Σ x over Fox links;
+- r = log( (p/‖p‖₁) / (q/‖q‖₁) );
+- a logistic regression (liblinear, inverse regularisation C) is fitted on `x ⊙ r`;
+- the exported weight is `w = β ⊙ r`, so inference is a single sparse dot product.
 
-### 3.2 Iteration history
+**Final hyper-parameters:** C = 0.1, α = 10.
 
-| Version | Main change | Leaderboard |
-|---|---|---:|
-| baseline | course small neural network on slug words | 0.755 |
-| v3 | path model (sections + ids) trained on course data + RSS | 0.574 |
-| v6 | slug words + sections, two-view LR, 56k links, section augmentation | 0.778 |
-| v7 | 162k links (older NBC and Fox), C 20/10 | 0.7915 |
-| **v8** | **430k links (public pool), 50% section dropout, C 8/4** | **0.812** |
-| v9 | v8 data, slug only, + style tokens + CNN on spaCy word vectors | 0.777 |
-| v10 | v8 + "if a batch contains ids, links without ids are Fox" | 0.772 |
-| v11 | v8 + prior shift of the threshold towards Fox | 0.754 |
+### 3.2 Design rationale
 
-![Leaderboard accuracy by model version](figures/leaderboard_accuracy.png)
+- **NB-LR (NBSVM-style, Wang and Manning 2012)** is one of the strongest classical models for short text. The NB ratio tells the classifier which n-grams are class-specific; the logistic regression corrects for correlated features. Headline slugs are only 5-15 words long, which is exactly where this model shines.
+- **Binary features** suit short texts, where repeating a word carries little extra signal.
+- **Word 1-3-grams** capture fixed phrases (`more top headlines`, `politics desk`); **character 2-5-grams inside word boundaries** share evidence between word forms and unseen names.
+- **Hashing** avoids storing a vocabulary. The model is two tensor buffers (`coef`: 1,048,576 weights, `bias`), so `model.pt` (8.4 MB) is a plain state dict that loads with any `load_state_dict` routine.
+- **Folding r into w** makes inference a single linear score: 16,000 links take about 1 second on CPU (0.06 ms/link).
+- **String outputs** (`"NBC"`/`"FoxNews"`) match the label strings expected by the backend.
 
-*Figure 1. Leaderboard accuracy of each submitted version; dashed line: course baseline (0.755). The figure is generated by `figures/make_figure.py`.*
+### 3.3 Iterations
+
+We followed two branches and kept the one that the leaderboard confirmed.
+
+| Submission | Data | Model | Leaderboard |
+|---|---|---|---:|
+| course baseline | url_train | small neural network on slug words | 0.755 |
+| path model | url_train + RSS | n-gram LR using sections and NBC ids | 0.574 |
+| large-data v6 | 56k links | hashed word/char LR (TF-IDF + NB views) + sections | 0.778 |
+| large-data v7 | 162k links | same, more older NBC/Fox | 0.7915 |
+| large-data v8 | 430k links | same, 50% section dropout | 0.812 |
+| large-data v9-v11 | 430k links | + style tokens/CNN (v9), id-batch rule (v10), threshold shift (v11) | 0.777 / 0.772 / 0.754 |
+| **NB-LR, α = 1** | 5,312 course + scraped | binary word 1-3 + char 2-5, NB-LR, C = 0.1 | **0.81875** |
+| **NB-LR, α = 10 (final, trial 4)** | 5,312 course + scraped | same, CV-selected smoothing | `TODO` |
+
+![Leaderboard accuracy](figures/leaderboard_accuracy.png)
+
+*Figure 1. Leaderboard accuracy of each submitted model, in submission order. Dashed line: course baseline (0.755).*
 
 ---
 
 ## 4. Evaluation
 
-**Metric.** Accuracy, as on the leaderboard. We also report per-class recall (Fox, NBC, NBC Select shopping articles) when diagnosing errors.
+### 4.1 Protocol
 
-**Protocol.** Every candidate was run through the course evaluator `eval_project_b.py`, which mirrors the backend: it hides the website name, calls `prepare_data`, instantiates the model, loads `model.pt` and runs batched `predict`. It was then scored on the held-out sets of Section 2.4 in all three input formats. A version was submitted only if it passed the evaluator and was not worse than the previous best on the slug-only format.
+1. **Metric:** accuracy, the leaderboard metric. We also look at per-class recall when diagnosing errors.
+2. **Hyper-parameter selection by 3-fold stratified CV on the 4,378 training rows only.** We searched nine configurations, C ∈ {0.03, 0.1, 0.3} × α ∈ {0.1, 1, 10}. The previous configuration (C = 0.1, α = 1) is listed first, so ties favour fewer changes.
+3. **Validation comparison.** The previous and the CV-selected configuration are both refitted on the training rows and compared on the 934 validation rows. The candidate replaces the previous model only if it is better.
+4. **Final refit** on all 5,312 rows with the chosen configuration (`model.pt`). A separate `validation_model.pt` (training rows only) is kept for honest held-out evaluation.
+5. **Export check.** Each checkpoint is reloaded through the `NewsClassifier` class, and its batched predictions must match the fitted model exactly. The course evaluator `eval_project_b.py` (which mirrors the backend) runs end to end.
 
-**Selected local results** (all held-out links excluded from training):
+### 4.2 Results
 
-| Held-out set | baseline | v3 | v6 / v7 recipe | v8 | v9 |
-|---|---:|---:|---:|---:|---:|
-| Temporal 2026, slug only | 0.689 | | 0.868 | | |
-| Older era, full path | 0.576 | 0.997 | 0.969 | | |
-| Older era, slug only | 0.577 | **0.574** | 0.846 | | |
-| Public pool, full path | 0.503 | 0.981 | 0.926 | 0.997 | 0.899 |
-| Public pool, slug only | 0.504 | 0.511 | 0.636 | 0.801 | 0.861 |
-| Source hold-out, test format | | | | 0.792 | 0.835 |
+| C \ α | 0.1 | 1 | 10 |
+|---|---:|---:|---:|
+| 0.03 | 0.7762 | 0.7885 | 0.7862 |
+| **0.1** | 0.7762 | 0.7894 (previous) | **0.7917 (selected)** |
+| 0.3 | 0.7730 | 0.7878 | 0.7899 |
 
-**Ablations on slug-only input** (150k training links, public-pool held-out set):
+*Table 1. 3-fold CV accuracy on the training rows.*
 
-| Variant | Accuracy |
-|---|---:|
-| word 1-2 + char 2-5 (base) | 0.789 |
-| + style tokens (word count, length, stop-word count, avg word length) | **0.827** |
-| char 1-6 instead of 2-5 | ~0.789 (no gain) |
-| word 1-3 instead of 1-2 | ~0.789 (no gain) |
-| C = 2 or C = 32 | ~0.789 (no gain) |
-| LR + style, stacked with gradient boosting on length features | 0.835 |
-| LR + CNN ensemble (v9 design) | 0.861 |
+![CV search](figures/cv_search.png)
 
-**Error analysis.** The most confident correct predictions reveal house conventions rather than topics. NBC: recurring desk and show names (`...-politics-desk`, `watch-dateline-episode-...`) and split apostrophes that leave stray tokens (`happy-s-matters`, `ll-stop`). Fox: `dem`/`dems` for Democrat, round-up tags (`more-top-headlines`) and betting pieces (`odds-predictions`). Most errors are neutral, wire-style headlines with no such cue (e.g. the Fox link `/trump-urges-americans-hang-tough-tariffs-plan-markets-tumble`, predicted NBC). Run `python demo.py` to reproduce these examples.
+*Figure 2. CV accuracy vs. C for each smoothing value.*
 
-**Final choice.** We submit **v8**. It has the best leaderboard score (0.812), it beats the baseline by 5.7 points, and it is the simplest model to explain. The v9 design is better on every local slug-only set but worse on the leaderboard (Section 5.3), so we did not select it.
+Stronger NB smoothing (α = 10) helps most. With short texts, many n-grams occur only once or twice, so their raw NB ratios are extreme; smoothing shrinks them towards 0. On the validation rows the selected model reaches **81.91%**, vs. 80.94% for the previous configuration (+0.97 points on 934 rows).
+
+**Caveat.** This validation set was also used to choose between earlier versions, so 81.91% is somewhat optimistic. The leaderboard is the only independent test.
+
+### 4.3 Error analysis
+
+The model's most confident correct predictions rely on house conventions rather than topics.
+
+| Link (test format) | Truth | Prediction |
+|---|---|---|
+| `speaker mike johnson next big test politics desk` | NBC | NBC |
+| `watch dateline episode hunt gilgo beach killer now` | NBC | NBC |
+| `travis kelce says long taylor swift are happy s matters` | NBC | NBC |
+| `federal charges filed against dem lawmaker more top headlines` | Fox | Fox |
+| `liv golf dallas odds predictions favorites picks from field` | Fox | Fox |
+| `trump urges americans hang tough tariffs plan markets tumble` | Fox | **NBC** |
+
+- **NBC cues:** recurring desk and show names (*politics desk*, *Dateline*), and apostrophes split into stray tokens (*happy-s-matters*).
+- **Fox cues:** *dem* for Democrat, round-up tags (*more top headlines*), betting pieces (*odds predictions*).
+- **Typical errors:** neutral, wire-style headlines with no such cue. The slug alone cannot tell them apart.
 
 ---
 
-## 5. Exploratory component: why does a 99%-accurate model score 57% on the leaderboard?
+## 5. Exploratory component: more data or the right data? (Analysis + Dataset)
 
-*(Direction: **Analysis**, plus **Datasets**.)*
+**Question.** A natural way to improve a 4.8k-link classifier is to add far more links. We collected and cleaned **430,348** Fox/NBC links: our own sitemap/RSS collection plus 23 public collections covering about ten years. Does this help on the hidden test set, and what does it teach us about validating under distribution shift?
 
-**Question.** Our early path model (v3) scored 0.95-0.99 on every random held-out split, but 0.574 on the leaderboard, well below the 0.755 baseline. What did it actually learn, and what does that tell us about building and validating text classifiers under distribution shift?
+### 5.1 Finding 1: shortcut features make local accuracy meaningless
 
-### 5.1 Finding 1: shortcut features
+Our first path model reached 0.95-0.99 on random splits but only **0.574** on the leaderboard. It had learned two shortcuts:
 
-Links carry two near-perfect shortcuts that have nothing to do with how the outlets write:
+- **NBC article ids:** on 98% of NBC links, never on any of our 27,000+ Fox links.
+- **Sections:** `/select/shopping/` is 94% of NBC links in `url_train`.
 
-- **NBC article ids** (`-rcna123456`): present on 98% of NBC links, never on Fox links. The id rule alone gives ~0.98 on full links.
-- **Section paths**: `/select/shopping/` is almost exclusively NBC in the course data (94% of its NBC links are NBC Select); `/us/` and `/media/` are Fox.
+The test set removes both. Re-scored in the *test format*, the same model dropped from 0.997 to **0.574** on an older held-out set, which matches its leaderboard score, and it labelled almost every link as Fox. Lesson: **validate in the exact deployment input format**. This is why our final `parse_url` applies the test transformation to the training data too.
 
-The test set removes both. When we fed v3 the older-era held-out set in the *test format* (slug only), its accuracy dropped from 0.997 to **0.574**, matching its leaderboard score to three decimals, and it labelled almost every link as Fox. In short, v3 had learned "NBC = has an id or a shopping section", not anything about headline wording. **Evaluating in the deployment input format reproduces the leaderboard; evaluating on the raw link does not.**
+### 5.2 Finding 2: 80× more data did not beat the right data
 
-### 5.2 Finding 2: more data is not the same as better data
+| | Large-data model (v8 recipe, 430k links) | Final NB-LR (5,312 links) |
+|---|---:|---:|
+| Public-pool held-out set (6,000 links, ~10 years, test format) | **0.798** | 0.539 |
+| One unseen collector, excluded from training (test format) | **0.792** | 0.722 |
+| **Leaderboard** | 0.812 | **0.819** |
 
-Adding data helped slowly: v6 to v7 to v8 added 274k links for +3.4 points on the leaderboard. In a controlled experiment, 5-fold cross-validation on `url_train.csv` in test format, adding outside links *hurt* the course distribution:
+The large model is far better on broad external data, yet the small model wins on the leaderboard. A controlled experiment points the same way: in 5-fold CV on `url_train` (test format), adding 60k mixed outside links *lowered* accuracy from 0.992 to 0.977 (weight 0.1) and 0.954 (weight 1).
 
-| Training data | CV accuracy on url_train |
-|---|---:|
-| url_train only | 0.992 |
-| + one previous team's collection of the same kind | 0.992 |
-| + 60k mixed outside links, weight 0.1 | 0.977 |
-| + 60k mixed outside links, weight 1.0 | 0.954 |
+Our interpretation is that the hidden test set resembles the course data in period and sampling. Outside data teaches the model "who was in the news that year" and NBC-site conventions that do not occur in the test distribution. In this task, **distribution match matters more than data volume**. Only 0.8% of headlines in a held-out collection appeared in any other collection, so the large model's external gains come from generalisation, not memorisation.
 
-Conversely, a model trained only on course data scored 0.55-0.61 on general news. The two outlets' vocabulary depends on *when* and *which part of the site* links are sampled from (election-year names, NBC Select shopping, wire stories). A model can easily learn "who was in the news that year" instead of stable differences in wording. Only 0.8% of headlines in one held-out collection also appeared in any other collection, so the gains come from generalisation, not memorisation.
+### 5.3 Finding 3: local improvements need an independent check
 
-### 5.3 Finding 3: local validation can still mislead
+On the large-data branch, style features (Fox slugs average 10.3 words vs. 8.4 for NBC and keep stop words about four times as often) plus a CNN on pretrained word vectors improved every local held-out set by 3-6 points. Yet they **lowered** the leaderboard score (0.812 to 0.777). Two threshold changes based on guesses about the test set also hurt (0.772, 0.754).
 
-Our style tokens (Fox slugs average 10.3 words vs. 8.4 for NBC, and keep stop words such as *to, in, of, the* about four times as often), together with a CNN over pretrained word vectors (v9), improved every local slug-only set by 3-6 points. Yet v9 scored 0.777 on the leaderboard, below v8's 0.812. Two thresholding experiments based on guesses about the test set (v10: trust ids; v11: assume a Fox-heavy prior) also lowered the score. Our interpretation: the hidden set differs from all our held-out sets in period or sampling. Features that capture *house style* (length, stop words) are sensitive to how slugs were generated in a given period, and threshold tweaks only work if the guessed prior is right. **Lesson:** each change should be tested in isolation, and assumptions about an unseen test set should be stated and verified, not tuned against the leaderboard.
+For the final model we therefore changed only one hyper-parameter, selected it by CV on training rows only, and kept a separate validation-only checkpoint. We report the validation gain as optimistic because the validation set was reused.
 
 ### 5.4 Dataset contribution
 
-We release the curated, de-duplicated **430,348-link Fox/NBC dataset** (Section 2), combining our own sitemap and RSS collection with 23 public sources and covering about ten years. To our knowledge it is the largest cleaned link-level dataset for this task. Link: `TODO (Hugging Face)`.
+We release the cleaned training data on Hugging Face (`TODO: link`):
+
+- the **5,312-link** set behind the final model (course + scraped);
+- the **430,348-link** multi-source Fox/NBC set (266,997 Fox / 163,351 NBC), de-duplicated by path, with every source attributed (Section 9).
 
 ---
 
 ## 6. Limitations
 
-- The model sees only slug words; many headlines are genuinely ambiguous (e.g. `senate-passes-spending-bill`). Training accuracy is ~0.96 and held-out slug-only accuracy ~0.80, so the ceiling of a bag-of-n-grams model on this input is limited.
-- Our held-out sets do not fully represent the hidden test distribution (Section 5.3).
-- A large part of the data comes from other teams' public collections. We cleaned and de-duplicated it, but we cannot verify how each collection was sampled.
+- From the slug alone many headlines are ambiguous (CV accuracy ≈ 0.79); neutral, wire-style headlines are the main error source.
+- The validation set was reused for model selection, so the 81.91% validation accuracy is optimistic.
+- The final model is tuned to the course distribution. Section 5.2 shows it generalises poorly to other periods (0.54-0.72 on broad external data), so it should not be deployed outside that distribution without retraining.
 
 ---
 
 ## 7. Reproducing the results
 
 ```bash
-cd news_v8/news_project_v8
-python train_big.py                      # reads train_links.csv -> model.pt (~5 min, ~5 GB RAM)
-python "../../Proj B Template/eval_project_b.py" --model model.py --preprocess preprocess.py \
-       --weights model.pt --csv "../../Proj B Template/url_train.csv"
+# final model (from trial4/trial4)
+python train_next.py --train-csv <results_added>/train.csv \
+                     --validation-csv <results_added>/validation.csv \
+                     --output-dir results_next
+#   -> results_next/model.pt (refit on all 5,312 rows), validation_model.pt, metrics.json
+
+# check it the way the leaderboard runs it
+python "Proj B Template/eval_project_b.py" --model model.py --preprocess preprocess.py \
+       --weights model.pt --csv "Proj B Template/url_train.csv"
 ```
 
-Quick demo of predictions (0 = Fox, 1 = NBC):
+`TODO: add results_added/train.csv and validation.csv (or the Hugging Face dataset) to the repository so the command above runs as-is.`
+
+Quick prediction demo:
 
 ```python
 import torch
-from model import Model
-m = Model(); m.load_state_dict(torch.load("model.pt", map_location="cpu"))
-print(m.predict(["/trump-slams-democrats-over-border-bill", "/best-air-fryers"]))
+from model import get_model
+from preprocess import parse_url
+m = get_model(); m.load_state_dict(torch.load("model.pt", map_location="cpu"))
+print(m.predict(["speaker mike johnson next big test politics desk",
+                 "federal charges filed against dem lawmaker more top headlines"]))
+# ['NBC', 'FoxNews']
 ```
 
 ## 8. Repository layout
 
 ```
-news_v8/news_submission_v8/   final leaderboard files: model.py, preprocess.py, model.pt
-news_v8/news_project_v8/      training code (train_big.py, train.py), data (train_links.csv), eval scripts
-figures/                      leaderboard figure + script
-demo.py                       prediction demo used in the video
-REPORT_5page.md               condensed 5-page report text (for the course template)
-VIDEO_SCRIPT.md               script for the video demo
-Proj B Template/              course template, evaluator and baseline (not ours)
+model.py, preprocess.py, model.pt   final leaderboard submission (NB-LR, trial 4)
+trial4/trial4/                      training code (train_next.py, data_utils.py), metrics.json, checkpoints
+news_v8/                            large-data branch (430k links): code, data, v8 submission
+figures/                            report figures + make_figures.py
+Proj B Template/                    course template, evaluator and baseline (not ours)
 ```
 
-## 9. Data sources and acknowledgements
+## 9. Team contributions
+
+`TODO (required): one line per member, e.g. data scraping and cleaning / NB-LR model and tuning / large-data experiments and analysis / report and video.`
+
+## 10. Data sources and references
 
 - Course starter data `url_train.csv` and baseline model.
-- Fox News and NBC News sitemaps and RSS feeds (collected by us, 2026).
-- [Anthoneeee/ember-text-notes](https://github.com/Anthoneeee/ember-text-notes) (previous term's project repository).
-- [notnews/top_news](https://github.com/notnews/top_news) (`nbc_urls.json`).
-- Public Hugging Face datasets by previous CIS 5190 teams: Cateen/CIS_5190_Dataset_45, Stevenbeing/CIS5190-Final-Project, mfeinst/cis5190finalproject, cxl0810/5190_Project_NewsHeadline, katieseas/cis5190_news_headlines, lingranzz/group48-cis5190-final-project-dataset, ASethi04/cis5190-fox-nbc-headlines, Maxwell938/CIS5190Project, olivia-hu/CIS-5190-dataset, ChristinaShan/Group_27_CIS5190, PudgySquirrel/cis5190-news-headlines, ElanGoldman/NewsHeadlines, Kairoszhe/5190-news-source, Ak1ta7/Fox_and_NBC_News_Headlines, DanielW0527/cis5190_team52_news_collected_data, jessicajyzy/news-source-headlines-foxnews-nbc, HenryXII/News-Source, dbuck182/CIS5190Group47, lu-m-dev/news-source-classification-dataset, Anthoneeee/cis5190-project-b-news-headlines, henryho123456/CIS5190_FInal_Project_Dataset.
-- Wang, S. and Manning, C. (2012). *Baselines and Bigrams: Simple, Good Sentiment and Topic Classification.* ACL. (NB-LR weighting)
+- Our own scraped Fox/NBC links (642) and Fox/NBC sitemaps and RSS feeds (2026).
+- Public collections used in the large-data branch: [Anthoneeee/ember-text-notes](https://github.com/Anthoneeee/ember-text-notes); [notnews/top_news](https://github.com/notnews/top_news); Hugging Face datasets by previous CIS 5190 teams: Cateen/CIS_5190_Dataset_45, Stevenbeing/CIS5190-Final-Project, mfeinst/cis5190finalproject, cxl0810/5190_Project_NewsHeadline, katieseas/cis5190_news_headlines, lingranzz/group48-cis5190-final-project-dataset, ASethi04/cis5190-fox-nbc-headlines, Maxwell938/CIS5190Project, olivia-hu/CIS-5190-dataset, ChristinaShan/Group_27_CIS5190, PudgySquirrel/cis5190-news-headlines, ElanGoldman/NewsHeadlines, Kairoszhe/5190-news-source, Ak1ta7/Fox_and_NBC_News_Headlines, DanielW0527/cis5190_team52_news_collected_data, jessicajyzy/news-source-headlines-foxnews-nbc, HenryXII/News-Source, dbuck182/CIS5190Group47, lu-m-dev/news-source-classification-dataset, Anthoneeee/cis5190-project-b-news-headlines, henryho123456/CIS5190_FInal_Project_Dataset.
+- Wang, S. and Manning, C. D. (2012). *Baselines and Bigrams: Simple, Good Sentiment and Topic Classification.* ACL.
