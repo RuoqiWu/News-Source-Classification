@@ -1,0 +1,27 @@
+{
+  "rows": 5312,
+  "epochs": 3,
+  "lr": 3e-05,
+  "seed": 42,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.48617055374814805,
+      "train_accuracy": 0.7605421686746988,
+      "seconds": 110.04711695807055
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.35503422055976935,
+      "train_accuracy": 0.8509036144578314,
+      "seconds": 110.27031933399849
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.26399584738425463,
+      "train_accuracy": 0.8945783132530121,
+      "seconds": 108.6910415829625
+    }
+  ],
+  "note": "Full-data refit. Old validation rows are training data; no held-out accuracy claimed."
+}

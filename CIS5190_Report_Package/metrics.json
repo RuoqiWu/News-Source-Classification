@@ -1,0 +1,18 @@
+{
+  "experiments": [
+    {
+      "experiment": "original",
+      "train_rows": 3736,
+      "validation_accuracy": 0.8083511777301927
+    },
+    {
+      "experiment": "augmented",
+      "train_rows": 4378,
+      "validation_accuracy": 0.8094218415417559
+    }
+  ],
+  "selected": "augmented",
+  "extra_rows": 642,
+  "validation_fingerprint": "baff1a6a3db97d6c4a872030baabf2c396b3a93d273827bc3b72a25be17af047",
+  "note": "Previously reused validation set; selecting a model here is not unbiased final testing. Lexical near-duplicate filtering is heuristic, not a guarantee."
+}

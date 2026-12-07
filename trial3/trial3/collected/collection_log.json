@@ -1,0 +1,325 @@
+[
+  {
+    "time": "2026-12-05T21:57:40.231530+00:00",
+    "url": "https://www.foxnews.com/robots.txt",
+    "status": "robots_loaded"
+  },
+  {
+    "time": "2026-12-05T21:57:44.431815+00:00",
+    "url": "https://www.foxnews.com",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:57:46.616660+00:00",
+    "url": "https://www.foxnews.com/politics",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:57:49.639463+00:00",
+    "url": "https://www.foxnews.com/us",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:57:51.794816+00:00",
+    "url": "https://www.foxnews.com/world",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:57:54.720733+00:00",
+    "url": "https://www.foxnews.com/health",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:57:56.954267+00:00",
+    "url": "https://www.foxnews.com/science",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:57:59.104494+00:00",
+    "url": "https://www.foxnews.com/tech",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:01.364624+00:00",
+    "url": "https://www.foxnews.com/sports",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:03.504925+00:00",
+    "url": "https://www.foxnews.com/entertainment",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:06.241183+00:00",
+    "url": "https://www.foxnews.com/media",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:08.371253+00:00",
+    "url": "https://www.foxnews.com/sitemap.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:10.480420+00:00",
+    "url": "https://www.foxnews.com/sitemap.xml?type=news",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:12.598065+00:00",
+    "url": "https://www.foxnews.com/sitemap.xml?type=fastchanging",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:14.782381+00:00",
+    "url": "https://www.foxnews.com/sitemap.xml?type=articles",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:14.839068+00:00",
+    "source": "foxnews.com",
+    "collected": 500,
+    "sections": {
+      "us": 62,
+      "media": 50,
+      "politics": 94,
+      "travel": 12,
+      "outkick-sports": 123,
+      "entertainment": 32,
+      "food-drink": 6,
+      "tech": 11,
+      "world": 23,
+      "health": 11,
+      "lifestyle": 4,
+      "opinion": 22,
+      "sports": 4,
+      "outkick-culture": 4,
+      "outkick-betting": 30,
+      "deals": 12
+    }
+  },
+  {
+    "time": "2026-12-05T21:58:15.104293+00:00",
+    "url": "https://www.nbcnews.com/robots.txt",
+    "status": "robots_loaded"
+  },
+  {
+    "time": "2026-12-05T21:58:19.395009+00:00",
+    "url": "https://www.nbcnews.com",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:21.820259+00:00",
+    "url": "https://www.nbcnews.com/politics",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:24.159549+00:00",
+    "url": "https://www.nbcnews.com/us-news",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:26.790364+00:00",
+    "url": "https://www.nbcnews.com/world",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:29.442975+00:00",
+    "url": "https://www.nbcnews.com/health",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:31.825603+00:00",
+    "url": "https://www.nbcnews.com/business",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:34.471148+00:00",
+    "url": "https://www.nbcnews.com/tech-media",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:37.131987+00:00",
+    "url": "https://www.nbcnews.com/sports",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:39.749243+00:00",
+    "url": "https://www.nbcnews.com/culture-matters",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:42.072646+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-index",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:44.445572+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-news",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:46.807372+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-curations",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:49.381863+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-select.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:52.711234+00:00",
+    "url": "https://www.nbcnews.com/politics/election-results/sitemap.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:55.670175+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2026-12-video.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:58:58.201407+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2026-12-article.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:00.649186+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-authors.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:02.852455+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-static.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:05.048597+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2024-06-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:07.261471+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2023-07-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:09.999838+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2022-11-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:12.624894+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2023-12-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:15.294571+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2021-04-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:17.911123+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2024-12-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:20.400729+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2020-12-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:23.111221+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2020-09-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:25.809608+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2020-11-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:28.565127+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2018-12-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:31.287093+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2018-10-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:34.154660+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2017-02-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:36.811050+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2018-07-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:39.492622+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2022-01-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:42.316402+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2019-09-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:44.900955+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2021-06-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:47.773698+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2019-08-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:50.400753+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2020-10-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:53.018280+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2017-05-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:55.486144+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2020-06-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T21:59:58.029071+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2018-03-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T22:00:00.778621+00:00",
+    "url": "https://www.nbcnews.com/sitemap/nbcnews/sitemap-2017-11-slideshow.xml",
+    "status": "downloaded"
+  },
+  {
+    "time": "2026-12-05T22:00:00.792999+00:00",
+    "source": "nbcnews.com",
+    "collected": 324,
+    "sections": {
+      "news": 62,
+      "politics": 58,
+      "business": 18,
+      "weather": 5,
+      "tech": 11,
+      "world": 60,
+      "data-graphics": 3,
+      "health": 16,
+      "sports": 20,
+      "select": 50,
+      "pop-culture": 18,
+      "science": 2,
+      "dateline": 1
+    }
+  }
+]

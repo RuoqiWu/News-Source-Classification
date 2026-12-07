@@ -2,3 +2,18 @@
 /.vscode
 /Proj B Template
 /news_project
+# Local backups, generated caches, and downloaded/trained weights
+/.local-backups/
+/tmp/
+**/__pycache__/
+*.py[cod]
+**/__MACOSX/
+.DS_Store
+._*
+*.log
+*.aux
+*.out
+*.synctex.gz
+*.pt
+*.pth
+**/assets/

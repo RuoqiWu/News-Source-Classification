@@ -1,0 +1,41 @@
+Project B: report and model files
+
+Report:
+  README.md: team report in Markdown, with the Hugging Face dataset link.
+  output/pdf/CIS5190_ProjectB_Report.pdf: report PDF; names/contributions remain blank.
+  output/pdf/CIS5190_ProjectB_Report.tex: editable source.
+  output/pdf/CIS5190_ProjectB_Report_Source.zip: LaTeX source and figure PDFs.
+  CIS5190_Report_Package/: original teammate report package, retained for reference.
+
+Final BERT-small implementation and recorded checks:
+  news_bert_full/news_bert_full/model.py
+  news_bert_full/news_bert_full/preprocess.py
+  news_bert_full/news_bert_full/training.json
+  news_bert_full/news_bert_full/checks.json
+
+BERT training scripts and data:
+  news_bert_training_supplement/news_bert_training_supplement/
+  Follow the training instructions in that directory. Pretrained assets can be
+  downloaded with download_pretrained.py; train_bert.py writes a new checkpoint.
+  train_original_reference.py is an archived script with historical paths.
+
+Checkpoint handling:
+  The existing repository-root model.py/model.pt pair is retained from remote main.
+  Do not combine that root checkpoint with the BERT implementation above.
+  The existing full-refit BERT checkpoint is preserved locally and is not included
+  in this Git sync. Its SHA-256, recorded in checks.json, is:
+  77fbe0df2dd908f9c944d773785e8a3988f6dfefb77f095ed03a3d5042a3e25f
+  Use the matching BERT model.py, preprocess.py and checkpoint together.
+  Retraining produces a new checkpoint and does not guarantee the same test score.
+  The README supplied with the original news_bert_full package predates the later
+  reported 84.70% score; see the training supplement for that later provenance.
+
+Classical experiments:
+  trial3/trial3/: collection, preprocessing, training, datasets and metrics.
+  trial4/trial4/: existing tuned NB-LR experiment files.
+
+Dataset:
+  https://huggingface.co/datasets/TeresaTao/cis5190-news-source-data
+
+Local backups, temporary working copies, caches and newly generated weights are
+excluded by .gitignore. Previously tracked remote files are retained.

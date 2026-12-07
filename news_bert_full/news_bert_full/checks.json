@@ -1,0 +1,11 @@
+{
+  "examples": 934,
+  "total_infer_s": 2.1060797933023423,
+  "avg_infer_ms": 2.2549034189532575,
+  "note": "Compatibility/timing check only. These rows were used in the full refit; no validation accuracy is reported.",
+  "sha256": {
+    "model.py": "83714b6059fb348f37fe336e148237917e22fd133c47c6404a34d2895466a471",
+    "preprocess.py": "dd577731be3ac744b5bb2ed4ebb15631fed98d77d0d468ba6ee7a346b109cec1",
+    "model.pt": "77fbe0df2dd908f9c944d773785e8a3988f6dfefb77f095ed03a3d5042a3e25f"
+  }
+}

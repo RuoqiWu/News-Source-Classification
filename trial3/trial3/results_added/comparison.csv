@@ -1,0 +1,3 @@
+experiment,train_rows,validation_accuracy
+original,3736,0.8083511777301927
+augmented,4378,0.8094218415417559

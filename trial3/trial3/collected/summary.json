@@ -1,0 +1,40 @@
+{
+  "rows": 824,
+  "by_source": {
+    "FoxNews": 500,
+    "NBC": 324
+  },
+  "by_section": {
+    "FoxNews/us": 62,
+    "FoxNews/media": 50,
+    "FoxNews/politics": 94,
+    "FoxNews/travel": 12,
+    "FoxNews/outkick-sports": 123,
+    "FoxNews/entertainment": 32,
+    "FoxNews/food-drink": 6,
+    "FoxNews/tech": 11,
+    "FoxNews/world": 23,
+    "FoxNews/health": 11,
+    "FoxNews/lifestyle": 4,
+    "FoxNews/opinion": 22,
+    "FoxNews/sports": 4,
+    "FoxNews/outkick-culture": 4,
+    "FoxNews/outkick-betting": 30,
+    "FoxNews/deals": 12,
+    "NBC/news": 62,
+    "NBC/politics": 58,
+    "NBC/business": 18,
+    "NBC/weather": 5,
+    "NBC/tech": 11,
+    "NBC/world": 60,
+    "NBC/data-graphics": 3,
+    "NBC/health": 16,
+    "NBC/sports": 20,
+    "NBC/select": 50,
+    "NBC/pop-culture": 18,
+    "NBC/science": 2,
+    "NBC/dateline": 1
+  },
+  "base_sha256": "e2ca652689a6dc5cafeab28ce05a315953530e0b9d0164796a6d5ff34529667a",
+  "note": "Candidate article URLs collected from publisher pages/sitemaps. Exact normalized base titles excluded. Manually inspect samples; article bodies not downloaded. No count guarantee."
+}
