@@ -6,7 +6,7 @@
 
 演示运行方法（在项目根目录的PowerShell终端）：
 D:/anaconda3/python.exe output/presentation/demo_predictions.py
-依赖现有根目录model.pt及PyTorch，不需要重新训练。三条输入均为构造句子，没有真实来源标签；模型这次均预测NBC，不能将这些预测说成正确率证据。
+依赖现有根目录model.pt及PyTorch，不需要重新训练。三条输入是真实链接（其他组公开数据集，不在我们训练集中），有真实标签：前两条判对，第三条判错，用来说明典型错误；三条例子不代表准确率。
 
 第1页（参考20秒）
 英文讲稿：
@@ -28,7 +28,7 @@ trial3/trial3/preprocess.py; README.md Section 2.1
 英文讲稿：
 We start with 4,800 URLs and retain 4,670 after cleaning. The crawler records 824 candidate links. We remove exact matches and screen lexical similarity against the original data. The similarity screen leaves 821 candidates, and balanced sampling selects 321 from each publisher. The later models reuse these same 642 examples. We did not crawl a new dataset for each version.
 中文提示：
-解释824不是实际加入训练的数量。筛选后821，再平衡采样642。表中原始类别分布没有填未经核实数字。
+解释824不是实际加入训练的数量。筛选后821，再平衡采样642。原始4,800条中Fox 2,372、NBC 2,428（取自data_audit.json）。
 资料来源：
 trial3/trial3/collected/collection_log.json; tmp/report-audit/results.json:data
 
@@ -82,9 +82,9 @@ tmp/report-audit/results.json:checkpoint_validation,refit_validation; validation
 
 第10页（参考50秒）
 英文讲稿：
-The confirmed mapping gives Trial 3 an accuracy of 81.875 percent, Trial 4 82.80 percent, and BERT-small 84.70 percent. These are selected submissions rather than the entire history or necessarily the latest submission. Trial 4 changes parameters and uses more training rows, so its 0.925 percentage-point gain cannot be assigned to smoothing alone. BERT exceeds Trial 4 by 1.90 percentage points.
+The course baseline scores 75.50 percent on the leaderboard. Trial 3 reaches 81.875 percent, Trial 4 82.80 percent, and BERT-small 84.70 percent, which is 9.20 percentage points above the baseline. These are selected submissions rather than the entire history. Trial 4 changes parameters and uses more training rows, so its 0.925 percentage-point gain cannot be assigned to smoothing alone. BERT exceeds Trial 4 by 1.90 percentage points.
 中文提示：
-分数取自用户排行榜截图，版本归属取自用户对应表。最新一次82.4125%不是这里选出的最佳BERT84.70%。基线75.50%未独立确认，因此主图不展示。
+分数取自排行榜，版本归属取自团队对应表。基线75.50%是排行榜上显示的课程基线分数，作业要求折线图包含基线，所以图中加入。最新一次82.4125%不是这里选出的最佳BERT 84.70%。
 资料来源：
 User-provided course screenshot: 20261205T221124Z=.81875; 20261205T222004Z=.828; 20261206T225513Z=.847; supplied version-mapping image
 
@@ -98,8 +98,8 @@ README.md Section 3; course Section 1.5 provided by user
 
 第12页（参考90秒）
 英文讲稿：
-We will now switch to the terminal and run the saved BERT model. Presenter one introduces the spending-agreement input. Presenter two introduces the winter-weather input. Presenter three introduces the health-study input. Each explains the displayed prediction. These are illustrative sentences without verified source labels, so this demonstration is not an accuracy test. All three currently receive NBC predictions. We should report the actual outputs rather than choosing examples to imply perfect performance.
+We now switch to the terminal and run the saved BERT model on three real links. They come from another team's public link collection and were not in our training data; the true publisher comes from each link's domain. Presenter one runs the NBC Dateline link: the show name is a strong NBC cue, and the model predicts NBC. Presenter two runs a Fox politics link about tariffs. Our NB–LR model got it wrong, but BERT-small predicts Fox correctly. Presenter three runs an NBC hard-news headline about a border crash. Its wording is neutral and has no house cue, and the model predicts Fox, which is wrong. This is our typical error type. Three examples are not an accuracy test; the leaderboard score of 84.70 percent is the accuracy evidence.
 中文提示：
-三个人都出镜并各解释一个预测。运行demo_predictions.py，展示实际输出，不要只念幻灯片。三条都是构造输入，无真实标签，不能说预测正确。
+三个人都出镜并各解释一个预测。运行demo_predictions.py，展示实际输出。三条是真实链接（其他组公开数据集，不在我们训练集中），有真实标签：前两条判对，第三条判错，用来说明典型错误。三条例子不代表准确率。
 资料来源：
 output/presentation/demo_predictions.py; demo_outputs.json; https://github.com/RuoqiWu/News-Source-Classification; https://huggingface.co/datasets/TeresaTao/cis5190-news-source-data

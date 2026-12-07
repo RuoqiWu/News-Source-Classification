@@ -1,5 +1,6 @@
-"""Run three demonstration inputs with the project's existing BERT checkpoint.
-These illustrative inputs have no verified ground-truth publisher labels.
+"""Run the BERT-small checkpoint on three real links in the leaderboard format.
+The links come from another team's public CIS 5190 collection and are not in our
+training data; the true publisher comes from each link's domain.
 """
 from pathlib import Path
 import importlib.util
@@ -14,14 +15,21 @@ torch.set_num_threads(3)
 model = module.get_model()
 model.load_state_dict(torch.load(ROOT/'model.pt', map_location='cpu', weights_only=True), strict=True)
 model.eval()
-texts = [
-    'senate leaders discuss a new spending agreement',
-    'families prepare for severe winter weather',
-    'scientists report findings from a new health study',
+examples = [  # (headline words as the model sees them, true publisher, original link)
+    ('watch dateline episode hunt gilgo beach killer now', 'NBC',
+     'nbcnews.com/dateline/in-the-news/watch-dateline-episode-hunt-gilgo-beach-killer-now-rcna125295'),
+    ('trump urges americans hang tough tariffs plan markets tumble', 'FoxNews',
+     'foxnews.com/politics/trump-urges-americans-hang-tough-tariffs-plan-markets-tumble'),
+    ('service members killed border crash california based us marines', 'NBC',
+     'nbcnews.com/news/us-news/service-members-killed-border-crash-california-based-us-marines-rcna202077'),
 ]
+texts = [e[0] for e in examples]
 predictions = model.predict(texts)
-print('BERT-small prediction demo (illustrative inputs, no ground-truth labels)')
-for i, (text, pred) in enumerate(zip(texts, predictions), 1):
-    print(f'\nPresenter {i}\nInput: {text}\nPrediction: {pred}')
-print('\nThis demonstration checks inference behavior, not accuracy.')
-(Path(__file__).parent/'demo_outputs.json').write_text(json.dumps(list(zip(texts,predictions)), indent=2), encoding='utf-8')
+print('BERT-small prediction demo (real links, not in our training data)')
+rows = []
+for i, ((text, truth, link), pred) in enumerate(zip(examples, predictions), 1):
+    mark = 'correct' if pred == truth else 'WRONG'
+    print(f'\nPresenter {i}\nOriginal link: {link}\nInput:        {text}\nPrediction:   {pred}   (true: {truth}, {mark})')
+    rows.append([text, pred, truth])
+print('\nThree examples illustrate behaviour; they are not an accuracy test.')
+(Path(__file__).parent/'demo_outputs.json').write_text(json.dumps(rows, indent=2), encoding='utf-8')
