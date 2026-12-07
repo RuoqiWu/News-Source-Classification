@@ -1,7 +1,7 @@
 # Video Script: News Source Classification (Group 486511)
 
-Target length: about 8.5 minutes (limit 10:00). Speaking pace: about 130 words per minute.
-Presenter 1 = slides 1–4, Presenter 2 = slides 5–8, Presenter 3 = slides 9–11, all three = slide 12.
+Target length: about 7.5 minutes (limit 10:00). Speaking pace: about 130 words per minute.
+Presenter 1 = slides 1–4, Presenter 2 = slides 5–8, Presenter 3 = slides 9–12 (including the demo).
 Each presenter says their name on camera when they start. Lines in [brackets] are actions, not speech.
 
 | Part | Slides | Speaker | Time |
@@ -9,7 +9,7 @@ Each presenter says their name on camera when they start. Lines in [brackets] ar
 | Problem and data | 1–4 | Presenter 1 | 0:00–2:10 |
 | Models and evaluation | 5–8 | Presenter 2 | 2:10–4:40 |
 | Results and exploratory analysis | 9–11 | Presenter 3 | 4:40–6:50 |
-| Live demo | 12 | All three | 6:50–8:30 |
+| Prediction demo (screenshot) | 12 | Presenter 3 | 6:50–7:40 |
 
 ---
 
@@ -65,7 +65,7 @@ We chose BERT-small because it has our highest leaderboard score. [Presenter 3] 
 
 ---
 
-## Presenter 3: Results and exploratory analysis (about 2 min 10 s)
+## Presenter 3: Results, exploratory analysis and demo (about 3 min)
 
 ### Slide 9: Exploratory analysis (4:40–5:30)
 I'm [name]. Our exploratory question was: does more data help more than better settings?
@@ -82,33 +82,26 @@ One caveat: Trial 4 changed its settings and also used more training data, so th
 ### Slide 11: Conclusions (6:15–6:50)
 Our conclusions are that extra data gave only a small gain, tuning gave a larger one, and the pretrained BERT model gave our best result.
 
-We also note our limits. We reused the validation set for selection, and topic or time period may partly explain what the model learns, beyond each outlet's writing style. Next, we would test on newer articles and study which kinds of headlines cause errors. Now let's see the model in action.
+We also note our limits. We reused the validation set for selection, and topic or time period may partly explain what the model learns, beyond each outlet's writing style. Next, we would test on newer articles and study which kinds of headlines cause errors.
 
 ---
 
-## All three: Live demo (about 1 min 40 s)
+## Presenter 3: Prediction demo (about 50 s)
 
-### Slide 12 → terminal (6:50–8:30)
-[Presenter 3 switches to the terminal and runs:]
-`python output/presentation/demo_predictions.py`
+### Slide 12: screenshot of the terminal run (6:50–7:40)
+[Show the screenshot of `demo_predictions.py` running in the PyCharm terminal.]
 
-[Presenter 3] These are three real links from another team's public collection. They were not in our training data, so the model has never seen them.
+Finally, here is our model making predictions. We ran our saved BERT-small model on three real links from another team's public collection. None of them were in our training data.
 
-[Presenter 1] The first is an NBC link: "watch dateline episode hunt gilgo beach killer now". Dateline is an NBC show, so this is a strong cue, and the model correctly predicts NBC.
+The first is an NBC link about a Dateline episode. Dateline is an NBC show, so the model correctly predicts NBC. The second is a Fox politics link about tariffs. Our NB–LR model got this one wrong, but BERT-small correctly predicts Fox News. The third is an NBC news headline about a border crash. The model predicts Fox, which is wrong. Its wording is neutral, with no programme name or typical phrasing, so it illustrates a misclassification, although three examples are too few to show a general error pattern.
 
-[Presenter 2] The second is a Fox politics link about tariffs. Our NB–LR model got this one wrong, but BERT-small correctly predicts Fox News.
-
-[Presenter 3] The third is an NBC news headline: "service members killed border crash california based us marines". The model predicts Fox, which is wrong. The wording is neutral, with no programme name or typical phrasing, and this is the kind of headline our model struggles with most.
-
-[Presenter 1] Three examples are not an accuracy test. Our accuracy evidence is the leaderboard score of 84.7%.
-
-[All] Thank you for watching!
+Three examples are not an accuracy test. Our accuracy evidence is the leaderboard score of 84.7%. Thank you for watching!
 
 ---
 
 ### Checklist before recording
 - [ ] Fill in the team members on slide 1, and replace every [name] above.
-- [ ] Run `demo_predictions.py` once beforehand. BERT takes a few seconds to load, so start it before you begin speaking.
+- [ ] Slide 12 shows the terminal screenshot of `demo_predictions.py`. Crop it to the terminal output, without the interrupted first command or the file tree.
 - [ ] Every presenter appears on camera and speaks.
 - [ ] Final video is under 10:00.
 - [ ] Upload the video file itself to Gradescope (not a link).
