@@ -1,0 +1,105 @@
+﻿CIS 5190 Project B — 三人录制讲稿
+
+总时长目标约9分钟，最后一页三人各讲一个预测，建议总时长控制在10分钟以内。
+第一人：第1–4页，约2分40秒；第二人：第5–8页，约3分钟；第三人：第9–11页，约2分15秒；第12页三人共同演示，约1分30秒。
+姓名和实际项目分工由团队填写；此安排仅为视频讲解分工。
+
+演示运行方法（在项目根目录的PowerShell终端）：
+D:/anaconda3/python.exe output/presentation/demo_predictions.py
+依赖现有根目录model.pt及PyTorch，不需要重新训练。三条输入均为构造句子，没有真实来源标签；模型这次均预测NBC，不能将这些预测说成正确率证据。
+
+第1页（参考20秒）
+英文讲稿：
+We investigate whether the words in a news URL can identify its publisher. Our task has two labels, Fox News and NBC News. We will explain our data, the model iterations, and the experiments that support our final choice. Each of us will cover one part and participate in the prediction demonstration.
+中文提示：
+第一位开场，说明是新闻来源二分类。演讲分工不等于实际项目贡献，姓名之后填写。
+资料来源：
+README.md, Introduction
+
+第2页（参考40秒）
+英文讲稿：
+The input is derived from a URL rather than a full article. We extract its final headline slug, split hyphens, lowercase the text, and remove tokens containing digits. The domain supplies the training label, but we exclude the domain and the section from the features. This makes the prediction depend on the headline text.
+中文提示：
+说明输入输出，特别强调域名只用于标注，不作为模型特征。不是假新闻检测。
+资料来源：
+trial3/trial3/preprocess.py; README.md Section 2.1
+
+第3页（参考50秒）
+英文讲稿：
+We start with 4,800 URLs and retain 4,670 after cleaning. The crawler records 824 candidate links. We remove exact matches and screen lexical similarity against the original data. The similarity screen leaves 821 candidates, and balanced sampling selects 321 from each publisher. The later models reuse these same 642 examples. We did not crawl a new dataset for each version.
+中文提示：
+解释824不是实际加入训练的数量。筛选后821，再平衡采样642。表中原始类别分布没有填未经核实数字。
+资料来源：
+trial3/trial3/collected/collection_log.json; tmp/report-audit/results.json:data
+
+第4页（参考50秒）
+英文讲稿：
+For the controlled experiments, the 934 validation examples stay fixed. Adding the new links increases training size from 3,736 to 4,378. After selecting the tuned setting, we refit it on all 5,312 examples. BERT also uses all 5,312 examples. Therefore, we keep local validation results separate from full-data submission results. I will now hand over to our second presenter to explain the models.
+中文提示：
+强调934只对本地NB–LR对照实验保留。全量模型包含这批数据。第一板块结束，交接给第二人。
+资料来源：
+trial3/trial3/results_added/train.csv; validation.csv; trial4/trial4/train_next.py; news_bert_full/news_bert_full/training.json
+
+第5页（参考45秒）
+英文讲稿：
+NB–LR is our lexical classifier. We represent the headline with hashed word and character n-grams. Naive Bayes log-count ratios weight the features according to their association with each class. Logistic regression then produces the prediction. NB and LR are not two models voting independently. This design lets us test additional data and smoothing while preserving the feature pipeline.
+中文提示：
+NB提供特征权重，LR做分类。不是两个模型投票。讲清统计特征路线。
+资料来源：
+trial3/trial3/model.py; train_v3.py; Wang and Manning, 2012
+
+第6页（参考50秒）
+英文讲稿：
+We compare nine combinations of regularization strength and smoothing. Each setting uses the same three stratified folds, with shuffle seed 17. The best mean accuracy is 79.169 percent at C equal to 0.1 and alpha equal to 10. We also check the candidate on the fixed validation set. This reuse means the validation result can be optimistic, so we do not call it an unbiased final test.
+中文提示：
+表格就是报告热力图的同一组数据。79.169%是三折交叉验证平均值，不是排行榜成绩。
+资料来源：
+trial4/trial4/results_next/metrics.json:cv; train_next.py; tmp/report-audit/results.json:cv
+
+第7页（参考45秒）
+英文讲稿：
+BERT-small starts from a pretrained model and learns contextual representations of the headline. It has four Transformer layers, hidden size 512, and eight attention heads per layer. We fine-tune it on all 5,312 examples for three epochs. This is a separate model, not a continuation of NB–LR weights. Its training accuracies are recorded in the log, but they do not measure held-out performance.
+中文提示：
+说明预训练加微调，训练3轮。不要把训练准确率89.46%说成测试准确率。
+资料来源：
+news_bert_full/news_bert_full/model.py; training.json; news_bert_training_supplement/news_bert_training_supplement/train_bert.py
+
+第8页（参考40秒）
+英文讲稿：
+We use accuracy because it matches the course leaderboard and our classes are nearly balanced. Cross-validation selects NB–LR settings. The local validation set supports controlled comparisons. The hidden course evaluation measures the submitted models. Finally, BERT training scores only track optimization. Our third presenter will show the results and discuss what we can and cannot conclude.
+中文提示：
+第二板块结束，区分四种评估，交接第三人。
+资料来源：
+README.md Section 2.3; metrics files; BERT training.json
+
+第9页（参考45秒）
+英文讲稿：
+The fixed validation set gives us a controlled comparison. Adding data changes the number of correct predictions from 755 to 756, a very small gain. Changing smoothing increases it from 756 to 765. These are net changes, because some examples can improve while others worsen. We have reproduced both the checkpoint predictions and the refitted NB–LR results. A single reused split does not establish statistical stability.
+中文提示：
+讲净增加1个和9个，不能夸大新增数据的作用。这里三个模型都不是最终全量BERT。
+资料来源：
+tmp/report-audit/results.json:checkpoint_validation,refit_validation; validation_predictions.csv
+
+第10页（参考50秒）
+英文讲稿：
+The confirmed mapping gives Trial 3 an accuracy of 81.875 percent, Trial 4 82.80 percent, and BERT-small 84.70 percent. These are selected submissions rather than the entire history or necessarily the latest submission. Trial 4 changes parameters and uses more training rows, so its 0.925 percentage-point gain cannot be assigned to smoothing alone. BERT exceeds Trial 4 by 1.90 percentage points.
+中文提示：
+分数取自用户排行榜截图，版本归属取自用户对应表。最新一次82.4125%不是这里选出的最佳BERT84.70%。基线75.50%未独立确认，因此主图不展示。
+资料来源：
+User-provided course screenshot: 20261205T221124Z=.81875; 20261205T222004Z=.828; 20261206T225513Z=.847; supplied version-mapping image
+
+第11页（参考40秒）
+英文讲稿：
+Our exploratory contribution is analysis. We test whether additional data and smoothing improve the lexical model, then compare the submitted models. We should avoid claiming that context alone explains BERT’s advantage, because the architecture and optimization also differ. Future work could use time-separated data and inspect errors by topic or headline length. We have not conducted those additional experiments.
+中文提示：
+强调探索方向是Analysis，无需声称算法创新或超过SOTA。姓名和实际工作分工仍要自行补填。
+资料来源：
+README.md Section 3; course Section 1.5 provided by user
+
+第12页（参考90秒）
+英文讲稿：
+We will now switch to the terminal and run the saved BERT model. Presenter one introduces the spending-agreement input. Presenter two introduces the winter-weather input. Presenter three introduces the health-study input. Each explains the displayed prediction. These are illustrative sentences without verified source labels, so this demonstration is not an accuracy test. All three currently receive NBC predictions. We should report the actual outputs rather than choosing examples to imply perfect performance.
+中文提示：
+三个人都出镜并各解释一个预测。运行demo_predictions.py，展示实际输出，不要只念幻灯片。三条都是构造输入，无真实标签，不能说预测正确。
+资料来源：
+output/presentation/demo_predictions.py; demo_outputs.json; https://github.com/RuoqiWu/News-Source-Classification; https://huggingface.co/datasets/TeresaTao/cis5190-news-source-data
