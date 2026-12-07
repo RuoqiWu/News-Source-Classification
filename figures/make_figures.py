@@ -17,21 +17,21 @@ def style(ax):
 
 
 # Figure 1: leaderboard accuracy of every submitted model, in submission order
-names = ["path\nmodel", "v6", "v7", "v8", "v9", "v10", "v11", "NB-LR\nsmoothing 1"]
-acc = [0.574, 0.778, 0.7915, 0.81175, 0.776875, 0.77225, 0.75425, 0.81875]
-# TODO: append ("NB-LR\nsmoothing 10", <trial4 score>) once the final submission is scored
-fig, ax = plt.subplots(figsize=(7.4, 3.6), dpi=200)
+names = ["path\nmodel", "v6", "v7", "v8", "v9", "v10", "v11", "NB-LR\nα=1", "BERT-small"]
+acc = [0.574, 0.778, 0.7915, 0.81175, 0.776875, 0.77225, 0.75425, 0.81875, 0.84625]
+# TODO: append the scores of NB-LR alpha=10 (trial 4) and the BERT full refit once they are known
+fig, ax = plt.subplots(figsize=(7.8, 3.6), dpi=200)
 x = list(range(len(names)))
 ax.axhline(0.755, color="#9c9c9c", lw=1.5, ls=(0, (4, 3)), zorder=1)
 ax.text(len(names) - 0.6, 0.755 - 0.012, "baseline 0.755", color=TEXT2, fontsize=8, ha="right", va="top")
 ax.plot(x, acc, color=S1, lw=2, zorder=2)
 ax.scatter(x, acc, s=36, color=S1, edgecolor="white", linewidth=2, zorder=3)
-for i in (0, 3, len(acc) - 1):
+for i in (0, 3, 7, len(acc) - 1):
     ax.annotate(f"{acc[i]:.3f}", (i, acc[i]), xytext=(0, 9) if i else (10, 0), textcoords="offset points",
                 ha="center" if i else "left", va="bottom" if i else "center", fontsize=8.5,
                 color=TEXT, fontweight="bold" if i == len(acc) - 1 else "normal")
 ax.set_xticks(x); ax.set_xticklabels(names)
-ax.set_ylim(0.55, 0.85); ax.set_ylabel("Leaderboard accuracy", fontsize=8, color=TEXT2)
+ax.set_ylim(0.55, 0.87); ax.set_ylabel("Leaderboard accuracy", fontsize=8, color=TEXT2)
 ax.set_title("Leaderboard accuracy of submitted models", fontsize=10, color=TEXT, loc="left")
 style(ax); fig.tight_layout(); fig.savefig("leaderboard_accuracy.png"); plt.close(fig)
 
