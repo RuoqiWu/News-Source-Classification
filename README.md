@@ -8,9 +8,9 @@ CIS 4190/5190: Applied Machine Learning — Fall 2026
 
 ## 1. Introduction
 
-We study a binary text-classification task: given the headline words extracted from a news article URL, predict whether the publisher is *Fox News* or *NBC News*. According to the course staff's clarification on Ed (post #187), hidden test links contain only the final headline part (e.g. `/some-headline`): the website name and the section are removed, along with any word containing a digit. Our preprocessing applies exactly this transformation to the training links, so that training inputs match test inputs; the domain is used only to create labels.
+We study a binary text-classification task: given only the link of a news article, predict whether it was published by *Fox News* or  *NBC News* . The hidden test links contain only the final headline part (e.g. `/some-headline`): the website name and the section are removed, along with any word containing a digit. The model therefore sees just a handful of headline words, typically 5–15, with no access to the article text, its section, or NBC's numeric article IDs, which would otherwise make the task trivial. To match this setting, we apply the same transformation to every training link: we keep the final slug, split it on hyphens, lowercase it, and drop words containing digits. The domain is used only to create the label, never as a model input.
 
-We explore three approaches beyond the course's neural baseline: Naive Bayes–weighted logistic regression (NB–LR) with additional collected data, a tuned NB–LR model, and a fine-tuned pretrained BERT-small classifier. We also examine whether collecting additional headlines improves a fixed model and whether tuning the Naive Bayes smoothing parameter helps. The final BERT-small submission achieves **84.70%** hidden-leaderboard accuracy, compared with the **75.50%** course baseline (an increase of **9.20 percentage points**). We distinguish leaderboard comparisons from controlled local experiments to avoid attributing improvements to changes that were not isolated.
+We explore three approaches beyond the course's neural baseline: Naive Bayes–weighted logistic regression (NB–LR) with additional collected data, a tuned NB–LR model, and a fine-tuned pretrained BERT-small classifier. We also examine whether collecting additional headlines improves a fixed model and whether tuning the Naive Bayes smoothing parameter helps. The final BERT-small submission achieves **84.70%** hidden-leaderboard accuracy, compared with the **75.50%** baseline . We distinguish leaderboard comparisons from controlled local experiments to avoid attributing improvements to changes that were not isolated.
 
 ## 2. Core Components
 
@@ -23,8 +23,6 @@ We explore three approaches beyond the course's neural baseline: Naive Bayes–w
 **Train/validation protocol.** For the NB–LR experiments, a stratified 80/20 split (random seed 42) of the 4,670 cleaned original examples produces 3,736 training and 934 validation examples. We add the 642 collected examples to training only, for 4,378 training examples while keeping validation fixed. Hyperparameters are evaluated with three stratified folds within those 4,378 examples (shuffled with random seed 17). Once a configuration is selected, the submitted tuned NB–LR and final BERT-small models are refit using all 5,312 examples. These full-data models therefore have no separate local held-out validation split.
 
 ### 2.2 Model Design and Iteration
-
-**Course neural baseline.** The provided small neural text classifier serves as our reference and obtains 75.50% hidden-leaderboard accuracy.
 
 **NB–LR (Augmented; Trial 3).** We chose NB–LR as a lexical baseline: word and character features capture recurring phrases and spelling patterns, providing a fixed model for testing data augmentation and smoothing. We use binary hashed word 1–3-grams and within-word character 2–5-grams as sparse text features. A class-conditional Naive Bayes log-count ratio reweights the feature matrix before fitting L2-regularized logistic regression [3]. With smoothing α=1 and regularization strength C=0.1, we compare training with and without the additional 642 links. The submitted Trial 3 model is trained on **4,378 examples** (3,736 original training examples plus the same 642 collected links), with 934 original examples held out for validation, and reaches **81.875%** hidden-leaderboard accuracy.
 
@@ -42,11 +40,11 @@ Accuracy is the fraction of headlines assigned the correct publisher. We use it 
 
 *Table 1. NB–LR experiments evaluated on the same 934-example local validation partition.*
 
-| Model configuration | Train size | Accuracy | Correct / 934 |
-|---|---:|---:|---:|
-| NB–LR (Original; α = 1) | 3,736 | 80.835% | 755 |
-| NB–LR (Augmented; α = 1) | 4,378 | 80.942% | 756 |
-| NB–LR (Tuned; α = 10) | 4,378 | 81.906% | 765 |
+| Model configuration        | Train size | Accuracy | Correct / 934 |
+| -------------------------- | ---------: | -------: | ------------: |
+| NB–LR (Original; α = 1)  |      3,736 |  80.835% |           755 |
+| NB–LR (Augmented; α = 1) |      4,378 |  80.942% |           756 |
+| NB–LR (Tuned; α = 10)    |      4,378 |  81.906% |           765 |
 
 *Note. All three configurations use C = 0.1 and the same validation examples; only the indicated training data or smoothing setting differs.*
 
