@@ -4,7 +4,7 @@ CIS 4190/5190: Applied Machine Learning — Fall 2026
 
 **Project B: News Source Classification**
 
-**Team Members:** ____________________
+**Team Members:** Yinyu Chen, Ruoqi Wu, Jiayi Tao
 
 ## 1. Introduction
 
@@ -78,20 +78,17 @@ Sparse NB–LR is computationally simple and does not need a pretrained encoder,
 
 ## 4. Team Contributions
 
-**Name:** ____________________  **Contribution:** ________________________________________
+**Name:** Yinyu Chen  **Contribution:** Led data collection, model development, and optimization.
 
-**Name:** ____________________  **Contribution:** ________________________________________
+**Name:** Ruoqi Wu  **Contribution:** Explored alternative models, organized datasets, and prepared presentation materials.
 
-**Name:** ____________________  **Contribution:** ________________________________________
+**Name:** Jiayi Tao  **Contribution:** Analyzed experimental results, drafted the report, and coordinated final documentation.
 
 **Reproducibility and submission.** Group ID: 486511.
 
-
 Hugging Face dataset: [TeresaTao/cis5190-news-source-data](https://huggingface.co/datasets/TeresaTao/cis5190-news-source-data).
 
-
 Project code (including training, preprocessing, evaluation, and reported experiments): [GitHub repository](https://github.com/RuoqiWu/News-Source-Classification).
-
 
 Final BERT-small checkpoint (`model.pt`, 115 MB, leaderboard 84.70%): [GitHub release v1.0](https://github.com/RuoqiWu/News-Source-Classification/releases/download/v1.0/model.pt). Place it in the repository root next to `model.py` and `preprocess.py`.
 
