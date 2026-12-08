@@ -85,8 +85,14 @@ Sparse NB–LR is computationally simple and does not need a pretrained encoder,
 **Name:** ____________________  **Contribution:** ________________________________________
 
 **Reproducibility and submission.** Group ID: 486511.
+
+
 Hugging Face dataset: [TeresaTao/cis5190-news-source-data](https://huggingface.co/datasets/TeresaTao/cis5190-news-source-data).
+
+
 Project code (including training, preprocessing, evaluation, and reported experiments): [GitHub repository](https://github.com/RuoqiWu/News-Source-Classification).
+
+
 Final BERT-small checkpoint (`model.pt`, 115 MB, leaderboard 84.70%): [GitHub release v1.0](https://github.com/RuoqiWu/News-Source-Classification/releases/download/v1.0/model.pt). Place it in the repository root next to `model.py` and `preprocess.py`.
 
 ## References
