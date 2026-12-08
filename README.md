@@ -52,7 +52,7 @@ Accuracy is the fraction of headlines assigned the correct publisher. We use it 
 
 *Note. All three configurations use C = 0.1 and the same validation examples; only the indicated training data or smoothing setting differs.*
 
-**Result provenance.** Figure 1 uses the team submission records in `figures/report_leaderboard_scores.csv`; the course-baseline score is retained from those records. Table 1 and Figure 2 use the saved Trial 3 and Trial 4 experiment metrics (`results_added/metrics.json` and `results_next/metrics.json`). BERT training scores come from `news_bert_full/news_bert_full/training.json`. The line chart compares submissions; the heatmap summarizes cross-validation, not BERT training.
+**Result provenance.** Figure 1 uses the team submission records in `figures/report_leaderboard_scores.csv`; the course-baseline score is retained from those records. Table 1 and Figure 2 use the saved Trial 3 and Trial 4 experiment metrics (`experiments/trial3/results_added/metrics.json` and `experiments/trial4/results_next/metrics.json`). BERT training scores come from `training/training.json`. The line chart compares submissions; the heatmap summarizes cross-validation, not BERT training.
 
 The BERT-small training log reports training accuracies of 76.05%, 85.09%, and 89.46% over the three epochs. These are *training*, not validation, scores. Its 84.70% hidden-leaderboard accuracy exceeds the tuned NB–LR submission by 1.90 percentage points; this comparison alone does not isolate the contribution of contextual representations from pretraining and other modeling differences.
 
@@ -87,7 +87,7 @@ Sparse NB–LR is computationally simple and does not need a pretrained encoder,
 **Reproducibility and submission.** Group ID: 486511.
 Hugging Face dataset: [TeresaTao/cis5190-news-source-data](https://huggingface.co/datasets/TeresaTao/cis5190-news-source-data).
 Project code (including training, preprocessing, evaluation, and reported experiments): [GitHub repository](https://github.com/RuoqiWu/News-Source-Classification).
-The best BERT-small checkpoint has already been submitted to the course leaderboard; its large weight file need not be duplicated in the code archive.
+Final BERT-small checkpoint (`model.pt`, 115 MB, leaderboard 84.70%): [GitHub release v1.0](https://github.com/RuoqiWu/News-Source-Classification/releases/download/v1.0/model.pt). Place it in the repository root next to `model.py` and `preprocess.py`.
 
 ## References
 

@@ -7,8 +7,8 @@ import importlib.util
 import json
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('demo_bert', ROOT/'news_bert_full/news_bert_full/model.py')
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('demo_bert', ROOT/'model.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 torch.set_num_threads(3)

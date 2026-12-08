@@ -17,3 +17,5 @@
 *.pt
 *.pth
 **/assets/
+/.idea/
+**/.DS_Store
